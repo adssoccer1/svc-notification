@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notifications
+    username: notif
+    password: notif
+    hikari:
+      # Planted anti-pattern (matches svc-payment): small pool, no
+      # connectionTimeout override, no leakDetectionThreshold.
+      maximum-pool-size: 10
+
+server:
+  port: 8082
