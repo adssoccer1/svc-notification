@@ -1,0 +1,13 @@
+server:
+  applicationConnectors:
+    - type: http
+      port: 8081
+  maxThreads: 1024
+  minThreads: 8
+
+dispatcher:
+  threadPoolSize: 1024          # "big pipe" — worker fanout
+
+smsCallback:
+  threadPoolSize: 50            # ANTI-PATTERN: 20:1 mismatch with dispatcher
+  timeoutMs: 15000              # NOTE: read but not enforced on future.get()
