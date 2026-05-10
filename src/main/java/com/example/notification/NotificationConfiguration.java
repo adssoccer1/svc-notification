@@ -5,16 +5,12 @@ import io.dropwizard.Configuration;
 
 public class NotificationConfiguration extends Configuration {
 
-    // ANTI-PATTERN: "big pipe" — dispatcher worker pool. 1024 threads pull
-    // pending notifications and fan out to the SMS callback executor below.
     @JsonProperty("dispatcher")
     private DispatcherConfig dispatcher = new DispatcherConfig();
 
-    // ANTI-PATTERN: "small pipe" — SMS callback executor, 20:1 mismatch with
-    // the dispatcher pool above. Combined with the synchronous future.get()
-    // (no timeout) in NotificationDispatcher.processOne(), this is the same
-    // thread pool exhaustion shape as svc-payment, expressed in a worker
-    // context rather than a request handler.
+    // Outbound SMS executor. Dispatcher workers use async CompletableFuture
+    // completion instead of blocking future.get(), so callback pool saturation
+    // does not exhaust the dispatcher pool.
     @JsonProperty("smsCallback")
     private SmsCallbackConfig smsCallback = new SmsCallbackConfig();
 
@@ -29,8 +25,7 @@ public class NotificationConfiguration extends Configuration {
     public static class SmsCallbackConfig {
         @JsonProperty
         public int threadPoolSize = 50;
-        // NOTE: read but never enforced as a per-call timeout — see
-        // NotificationDispatcher.processOne() and SmsCallbackService.sendAsync().
+        // For provider HTTP client per-call timeout when wired in production.
         @JsonProperty
         public long timeoutMs = 15000;
     }

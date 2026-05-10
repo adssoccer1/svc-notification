@@ -6,8 +6,8 @@ server:
   minThreads: 8
 
 dispatcher:
-  threadPoolSize: 1024          # "big pipe" — worker fanout
+  threadPoolSize: 1024          # worker fanout
 
 smsCallback:
-  threadPoolSize: 50            # ANTI-PATTERN: 20:1 mismatch with dispatcher
-  timeoutMs: 15000              # NOTE: read but not enforced on future.get()
+  threadPoolSize: 50            # outbound SMS HTTP pool; handoff is async (no blocking future.get() on dispatcher workers)
+  timeoutMs: 15000              # for provider HTTP client configuration when wired in production

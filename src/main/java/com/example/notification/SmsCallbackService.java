@@ -1,8 +1,8 @@
 package com.example.notification;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
 public class SmsCallbackService {
 
@@ -19,8 +19,8 @@ public class SmsCallbackService {
         this.executor = Executors.newFixedThreadPool(threadPoolSize);
     }
 
-    public Future<String> sendAsync(String phone, String body) {
-        return executor.submit(() -> {
+    public CompletableFuture<String> sendAsync(String phone, String body) {
+        return CompletableFuture.supplyAsync(() -> {
             // ANTI-PATTERN: synchronous outbound HTTP call with no enforced
             // per-request timeout. A slow provider holds this thread for
             // tens of seconds, multiplied across all 50 threads in the pool.
