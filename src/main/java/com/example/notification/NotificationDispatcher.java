@@ -1,6 +1,10 @@
 package com.example.notification;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -16,6 +20,8 @@ public class NotificationDispatcher {
     private final ExecutorService dispatcherPool;
 
     private final SmsCallbackService smsCallbackService;
+
+    private final ConcurrentMap<Long, PendingNotification> pendingById = new ConcurrentHashMap<>();
 
     private final ScheduledExecutorService scheduler =
             Executors.newSingleThreadScheduledExecutor();
@@ -63,9 +69,14 @@ public class NotificationDispatcher {
         }
     }
 
-    // Stubs — these would hit Postgres in real life.
-    private List<PendingNotification> loadPending() { return List.of(); }
-    private void markSent(long id, String providerId) { /* ... */ }
+    private List<PendingNotification> loadPending() {
+        return new ArrayList<>(pendingById.values());
+    }
+
+    private void markSent(long id, String providerId) {
+        Objects.requireNonNull(providerId, "providerId");
+        pendingById.remove(id);
+    }
 
     public static class PendingNotification {
         public long id;
