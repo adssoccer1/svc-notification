@@ -6,8 +6,8 @@ server:
   minThreads: 8
 
 dispatcher:
-  threadPoolSize: 1024          # "big pipe" — worker fanout
+  threadPoolSize: 1024
 
 smsCallback:
-  threadPoolSize: 50            # ANTI-PATTERN: 20:1 mismatch with dispatcher
-  timeoutMs: 15000              # NOTE: read but not enforced on future.get()
+  threadPoolSize: 1024
+  timeoutMs: 15000              # enforced as CompletableFuture.orTimeout in sendAsync()
